@@ -1,0 +1,91 @@
+{
+  "info": {
+    "name": "Classic Academy EIMS API",
+    "description": "Employee Information Management System — Postman Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Signup",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"newuser\",\n  \"email\": \"newuser@classicacademy.rw\",\n  \"password\": \"password123\"\n}" },
+            "url": "{{baseUrl}}/auth/signup"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["var json = pm.response.json();", "if (json.data && json.data.token) pm.collectionVariables.set('token', json.data.token);"]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin@123\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        { "name": "Logout", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/auth/logout" } },
+        { "name": "Profile", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/auth/profile" } }
+      ]
+    },
+    {
+      "name": "Departments",
+      "item": [
+        { "name": "Get All", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/departments" } },
+        { "name": "Create", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"department_name\": \"ICT\",\n  \"description\": \"Computer Science\"\n}" }, "url": "{{baseUrl}}/departments" } },
+        { "name": "Update", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"description\": \"Updated description\"\n}" }, "url": "{{baseUrl}}/departments/1" } },
+        { "name": "Delete", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/departments/6" } }
+      ]
+    },
+    {
+      "name": "Employees",
+      "item": [
+        { "name": "Get All", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/employees" } },
+        { "name": "Create", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "formdata", "formdata": [
+          { "key": "employee_code", "value": "CA-2026-011" },
+          { "key": "first_name", "value": "Test" },
+          { "key": "last_name", "value": "Employee" },
+          { "key": "email", "value": "test@classicacademy.rw" },
+          { "key": "hire_date", "value": "2026-01-01" },
+          { "key": "department_id", "value": "1" },
+          { "key": "position", "value": "Teacher" },
+          { "key": "base_salary", "value": "400000" }
+        ]}, "url": "{{baseUrl}}/employees" } }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "item": [
+        { "name": "Record", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"employee_id\": 1,\n  \"attendance_date\": \"2026-05-25\",\n  \"check_in\": \"07:30\",\n  \"check_out\": \"16:00\",\n  \"status\": \"present\"\n}" }, "url": "{{baseUrl}}/attendance" } },
+        { "name": "Summary Report", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/attendance/report/summary?date_from=2026-05-01&date_to=2026-05-31" } }
+      ]
+    },
+    {
+      "name": "Salaries",
+      "item": [
+        { "name": "Record Payment", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"employee_id\": 2,\n  \"pay_period_start\": \"2026-05-01\",\n  \"pay_period_end\": \"2026-05-31\",\n  \"base_salary\": 450000,\n  \"allowances\": 20000,\n  \"deductions\": 45000,\n  \"payment_date\": \"2026-05-25\",\n  \"status\": \"pending\"\n}" }, "url": "{{baseUrl}}/salaries" } },
+        { "name": "Payslip", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/salaries/1/payslip" } }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        { "name": "Employee Report", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/reports/employees" } },
+        { "name": "Attendance Report", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/reports/attendance?date_from=2026-05-01&date_to=2026-05-31" } },
+        { "name": "Salary Report", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/reports/salary" } }
+      ]
+    }
+  ]
+}
